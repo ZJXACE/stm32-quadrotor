@@ -81,22 +81,11 @@ void Comm_Task(void *pvParameters)
     portTickType lastWakeTime = xTaskGetTickCount();
     while (1)
     {
-       
-      //1.接收数据到缓存区
-     uint8_t res =  Int_SI24R1_RxPacket(Com_buff);
-     if(res == 0)
-     {
-        printf("%s\n",Com_buff);
-     }
-
-
-
-
-
-
-        //发送完成后恢复到 RX 模式
-        // Int_SI24R1_RX_Mode();   //与老师一致：接收模式只在 Init 配一次，循环里不再重配
-
+       //接收任务运行
+       if(App_Receive_Data()==0)
+       {
+            Debug_Printf("%d,%d,%d,%d,%d,%d\n",remote_data.thr,remote_data.yaw,remote_data.pitch,remote_data.roll,remote_data.Shutdown,remote_data.Fix_Height);
+       }
         //获取基准时间延迟
         vTaskDelayUntil(&lastWakeTime, COMM_PERIOD);
        

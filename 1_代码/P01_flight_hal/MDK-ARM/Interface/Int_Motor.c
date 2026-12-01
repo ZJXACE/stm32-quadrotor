@@ -27,7 +27,7 @@ void Int_Motor_SetSpeed(Motor_Struct *motor)
 //电机启动函数
 void Int_Motor_Start(Motor_Struct *motor)
 {
-    //启动电机函数是:HAL_TIM_PWM_Start1
+    //启动电机函数是:HAL_TIM_PWM_Start11
     HAL_TIM_PWM_Start(motor->htim, motor->channel);
     
 }

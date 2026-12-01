@@ -11,7 +11,7 @@
 //SI24R1引脚更改
 
 #define TX_ADR_WIDTH   5  				// 5字节宽度的发送/接收地址
-#define TX_PLOAD_WIDTH 32  				// 数据通道有效数据宽度
+#define TX_PLOAD_WIDTH 17  				// 数据通道有效数据宽度
 
 
 //拉低片选

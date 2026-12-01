@@ -57,7 +57,7 @@ void Joystick_Task(void *pvParameters)
     Init_Joystick_Init();//开启ADC到dma,只需要一次,所以在循环外面部分
     while(1)
     {
-        //获取摇杆值,并打印
+        //获取处理好的摇杆值
         App_Process_JoystickData();
 
         vTaskDelayUntil(&lastWakeTime, JOYSTICK_PERIOD);
@@ -91,24 +91,12 @@ void Comm_Task(void *pvParameters)
 {
     //获取当前基准时间
     portTickType lastWakeTime = xTaskGetTickCount();
+    
     while (1)
     {
-        //1.要发送之前要先进入发送模式
-        Int_SI24R1_TX_Mode();
-        //2.发送数据
-       
-        Com_buff[0] = 'h';
-        Com_buff[1] = 'i';
-        Com_buff[2] = 'l';
-        Com_buff[3] = 'o';
-        Com_buff[4] = 'w';
-        Com_buff[5] = 'r';
-
-        uint8_t r = Int_SI24R1_TxPacket(Com_buff);
-       
-
-        //发送完成后恢复到 RX 模式
-        Int_SI24R1_RX_Mode();
+        //发送数据
+        App_Transmit_data();
+        
 
         //获取基准时间延迟
         vTaskDelayUntil(&lastWakeTime, COMM_PERIOD);

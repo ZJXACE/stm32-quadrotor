@@ -104,6 +104,11 @@ void App_Process_KeyData(void)//按键数据处理实际上就是让按键具有
  */
 void App_Process_JoystickData(void)
 {
+
+
+    //进入临界区保证代码执行不被打断,记得进入就要有退出
+    taskENTER_CRITICAL();
+
     //获取摇杆各个值,并打印
     //周期性地获取这个adc值
     Init_Joystick_Get(joystick);
@@ -130,7 +135,17 @@ void App_Process_JoystickData(void)
     joystick->yaw=Com_Limit(joystick->yaw, 0, 1000);
     joystick->pitch=Com_Limit(joystick->pitch, 0, 1000);
     joystick->roll=Com_Limit(joystick->roll, 0, 1000);
+
+    //6.将处理好的值赋值给状态结构体remote
+    remote.thr=joystick->thr;
+    remote.yaw=joystick->yaw;
+    remote.pitch=joystick->pitch;
+    remote.roll=joystick->roll;
+
     
-    Debug_Printf(":%d,%d,%d,%d\n", joystick->thr, joystick->yaw, joystick->pitch, joystick->roll);
+    //退出临界区
+    taskEXIT_CRITICAL();
+
+    //Debug_Printf(":%d,%d,%d,%d\n", joystick->thr, joystick->yaw, joystick->pitch, joystick->roll);
 }
 
