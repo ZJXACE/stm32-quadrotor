@@ -13,9 +13,13 @@ Led_Struct RIGHT_BOTTOM_LED={.GPIOx = LED3_GPIO_Port,.Pin = LED3_Pin};//LED3 = P
 Led_Struct LEFT_BOTTOM_LED={.GPIOx = LED4_GPIO_Port,.Pin = LED4_Pin};//LED4 = PB14，原来写的 PB0 不是 LED
 
 //遥控器连接状态
-RemoteControl_Status remote_control_status = REMOTE_CONTROL_CONNECTED;
+RemoteControl_Status remote_control_status = REMOTE_CONTROL_DISCONNECTED;
 //飞机飞行状态
 Plane_Status plane_state = Error;
+
+//拿到remote_data遥控器里面的shutdown,实现开关机
+
+
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 //电源管理系统参数
 void Int_IP5305T_Task(void *pvParameters);
@@ -81,11 +85,20 @@ void Comm_Task(void *pvParameters)
     portTickType lastWakeTime = xTaskGetTickCount();
     while (1)
     {
-       //接收任务运行
-       if(App_Receive_Data()==0)
-       {
-            Debug_Printf("%d,%d,%d,%d,%d,%d\n",remote_data.thr,remote_data.yaw,remote_data.pitch,remote_data.roll,remote_data.Shutdown,remote_data.Fix_Height);
-       }
+        //1.接收数据
+        uint8_t res = App_Receive_Data();
+
+        //2.如果ret等于0,则处理连接状态
+        App_process_connection_state(res);
+
+
+        //3.处理关机命令
+        if(remote_data.Shutdown == 1)
+        {
+            //写一个通知IP5305t的直接任务通知,通知他有事情,然后他自己代码区经过逻辑分析,完成关机操作
+            xTaskNotifyGive(INT_IP5305T_hande);
+        }
+   
         //获取基准时间延迟
         vTaskDelayUntil(&lastWakeTime, COMM_PERIOD);
        
@@ -116,11 +129,24 @@ void Int_IP5305T_Task(void *pvParameters)
     portTickType lastWakeTime = xTaskGetTickCount();
     while (1)
     {
-       
-        
-        vTaskDelayUntil(&lastWakeTime, POWER_task_period);
+        //______________________(旧的写法,我们随后使用取通知机制完成不休眠加按键检测立刻关机)______________________________________
+        // vTaskDelayUntil(&lastWakeTime, POWER_task_period);
+        // Int_IP5305T_Start();
 
-        Int_IP5305T_Start();
+        //使用直接通知的接收方法实现10s处理一次
+        uint32_t res= ulTaskNotifyTake(pdTRUE,POWER_task_period);//如果没收到通知,那么就不会占用cpu
+        if(res!=0)//如果接收到通知了
+        {
+            //执行关机操作
+            Int_IP5305T_Shutdown();
+        }
+        else//没有接收到通知
+        {
+            //执行启动操作
+            Int_IP5305T_Start();
+        }
+
+
 
      }    
 }

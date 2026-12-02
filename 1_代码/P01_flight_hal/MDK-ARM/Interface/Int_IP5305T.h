@@ -8,6 +8,8 @@
 //电源管理任务
 void Int_IP5305T_Start(void);
 
+//电源关机
+void Int_IP5305T_Shutdown(void);
 
 #endif
 

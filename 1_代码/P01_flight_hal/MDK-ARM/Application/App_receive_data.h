@@ -33,6 +33,9 @@ typedef struct //发送给飞机的数据指令包or信号?
 
 extern Remote_Data remote_data;
 
+//定义最大尝试次数
+#define MAX_RECEIVE_TRY_TIMES 5 //最大尝试次数为5次
+
 /**
  * @brief 接收获取的数据包
  * 
@@ -41,6 +44,8 @@ extern Remote_Data remote_data;
 uint8_t App_Receive_Data(void);
 
 
+//处理连接状态函数
+void App_process_connection_state(uint8_t res);
 
 
 #endif
