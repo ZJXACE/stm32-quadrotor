@@ -10,8 +10,6 @@ uint8_t recedata_buff[TX_PLOAD_WIDTH] = {0};
  */
 uint8_t App_Receive_Data(void)
 {
-
-   
     //数组接收前先清零
     memset(&remote_data,0,TX_PLOAD_WIDTH);
     //帧头和设置为0

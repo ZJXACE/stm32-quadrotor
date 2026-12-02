@@ -68,12 +68,14 @@ void App_Transmit_data(void)
     transdata_buff[16]=check_sum&0xFF;
 
     //发送数据包
-    Int_SI24R1_TxPacket(transdata_buff);
+    uint8_t ret = Int_SI24R1_TxPacket(transdata_buff);
 
-    //检查是否发送成功,读取transdata_buff
-   // Debug_Printf(":%d,%d,%d,%d\n",remote.thr,remote.yaw,remote.pitch,remote.roll);
+   
    //打印这个数据包
-   Debug_Printf("%s\n",transdata_buff);
+   if(ret==0)
+   {
+     Debug_Printf("%s\n",transdata_buff);
+   }
 
     //10个数据的本身,因为我们里面有int16_t,是两个字节,我们定义高八位在前
     //3.恢复为接收模式

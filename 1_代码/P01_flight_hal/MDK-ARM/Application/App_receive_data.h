@@ -3,6 +3,7 @@
 
 #include "main.h"
 #include "APP_freertos_task.h"
+#include "Com_debug.h"
 
 //帧头
 //宏定义帧头校验的值
