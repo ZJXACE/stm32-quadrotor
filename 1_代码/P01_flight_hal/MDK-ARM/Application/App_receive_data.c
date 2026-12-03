@@ -89,4 +89,12 @@ void App_process_connection_state(uint8_t ret)
     }
 
 }
+extern TaskHandle_t INT_IP5305T_hande;
+//处理远程关机操作
+void App_process_shutdown(void)
+{
+    //通知电源管理任务关机
+    xTaskNotifyGive(INT_IP5305T_hande);
+
+}
 

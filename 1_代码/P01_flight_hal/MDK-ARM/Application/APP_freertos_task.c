@@ -74,16 +74,23 @@ void App_Freertos_Start(void)
 //创建缓存区
 uint8_t Com_buff[TX_PLOAD_WIDTH]={0};
 
-
+extern Remote_Data remote_data;
 void Comm_Task(void *pvParameters)
 {
     //获取当前基准时间
     portTickType lastWakeTime = xTaskGetTickCount();
     while (1)
     {
+        //1.处理遥控器链接操作
         uint8_t res = App_Receive_Data();
         //如果ret等于0,则处理连接状态
         App_process_connection_state(res);
+
+        //2.处理远程关机操作,通知电源管理任务关机
+        if(remote_data.Shutdown==1)
+        {
+            App_process_shutdown();
+        }
    
         //获取基准时间延迟
         vTaskDelayUntil(&lastWakeTime, COMM_PERIOD);
@@ -115,11 +122,20 @@ void Int_IP5305T_Task(void *pvParameters)
     portTickType lastWakeTime = xTaskGetTickCount();
     while (1)
     {
-       
-        
-        vTaskDelayUntil(&lastWakeTime, POWER_task_period);
-
-        Int_IP5305T_Start();
+        // vTaskDelayUntil(&lastWakeTime, POWER_task_period);
+        // Int_IP5305T_Start();
+        //换成取通知
+        uint32_t res=ulTaskNotifyTake(pdTRUE,POWER_task_period);
+        if(res!=0)
+        {
+            //关机操作
+            Int_IP5305T_Shutdown();
+        }
+        else
+        {
+            //启动操作,防止休眠
+            Int_IP5305T_Start();
+        }
 
      }    
 }

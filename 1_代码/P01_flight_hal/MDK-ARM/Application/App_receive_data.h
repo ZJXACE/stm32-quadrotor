@@ -48,6 +48,9 @@ uint8_t App_Receive_Data(void);
 //处理连接状态函数
 void App_process_connection_state(uint8_t res);
 
+//处理远程关机操作
+void App_process_shutdown(void);
+
 //处理状态机
 void App_process_state_machine(void);
 
