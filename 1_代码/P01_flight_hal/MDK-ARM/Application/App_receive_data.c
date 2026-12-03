@@ -9,12 +9,12 @@ extern RemoteControl_Status remote_control_status;
 /**
  * @brief 接收获取的数据包
  * 
- * @return uint8_t 0:成功,1:失败
+ * @return uint8_t 0:成功,1:失败gg
  */
 uint8_t App_Receive_Data(void)
 {
     //数组接收前先清零
-    memset(&remote_data,0,sizeof(remote_data));
+    memset(recedata_buff,0,TX_PLOAD_WIDTH);
     //帧头和设置为0
      uint32_t sum = 0;
      uint32_t receve_sum = 0;
@@ -57,12 +57,9 @@ uint8_t App_Receive_Data(void)
     remote_data.Fix_Height=recedata_buff[12];
 
     //打印数据
-    static uint16_t rx_print_cnt = 0;
-    if (++rx_print_cnt % 20 == 0)   /* 约 120ms 打印一次，避免串口拖慢取包 */
-    {
-        Debug_Printf("%d,%d,%d,%d,%d,%d\r\n",remote_data.thr,remote_data.yaw,remote_data.pitch,remote_data.roll,remote_data.Shutdown,remote_data.Fix_Height);
-    }
-return 0;
+    Debug_Printf("%d,%d,%d,%d,%d,%d\n",remote_data.thr,remote_data.yaw,remote_data.pitch,remote_data.roll,remote_data.Shutdown,remote_data.Fix_Height);
+   
+    return 0;
 }
 
 //定义在这个里面尝试的次数
@@ -86,6 +83,10 @@ void App_process_connection_state(uint8_t ret)
         {
             remote_control_status = REMOTE_CONTROL_DISCONNECTED;
         }
+
+
+
     }
+
 }
 

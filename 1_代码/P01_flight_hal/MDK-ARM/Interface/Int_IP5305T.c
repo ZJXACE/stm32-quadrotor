@@ -23,3 +23,4 @@ void Int_IP5305T_Shutdown(void)
     vTaskDelay(100);
     HAL_GPIO_WritePin(POWER_KEY_GPIO_Port, POWER_KEY_Pin, GPIO_PIN_SET);
 }
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      

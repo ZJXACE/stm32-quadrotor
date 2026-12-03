@@ -5,6 +5,7 @@
 #include "APP_freertos_task.h"
 #include "Com_debug.h"
 
+
 //帧头
 //宏定义帧头校验的值
 #define FRAME_HEAD_CHECK_1 'Z'
@@ -47,6 +48,11 @@ uint8_t App_Receive_Data(void);
 //处理连接状态函数
 void App_process_connection_state(uint8_t res);
 
+//处理状态机
+void App_process_state_machine(void);
+
+//空闲解锁函数(待定)
+uint8_t App_unlock(void);
 
 #endif
 

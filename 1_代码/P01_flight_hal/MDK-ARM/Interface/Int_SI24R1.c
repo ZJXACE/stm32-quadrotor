@@ -120,7 +120,6 @@ void Int_SI24R1_RX_Mode(void)
 	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + RF_SETUP, 0x06);            						// 数据传输率1Mbps，发射功率4dBm
 	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + CONFIG, 0x0f);              						// CRC使能，16位CRC校验，上电，接收模式
 	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, 0xff);  												//清除所有的中断标志位
-	Int_SI24R1_Write_Reg(FLUSH_RX, 0xff);		// 进接收模式先清空队列，避免上电/复位留下满状态
 	CE_HIGH;                                            									// 拉高CE启动接收设备
 }						
 
@@ -155,19 +154,16 @@ void Int_SI24R1_TX_Mode(void)
 uint8_t Int_SI24R1_RxPacket(uint8_t *rxbuf)
 {
 	uint8_t state;
+	state = Int_SI24R1_Read_Reg(STATUS);  			                 //读取状态寄存器的值    	  
+	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, state);          //清除RX_DS中断标志
 
-	/* 用"队列状态"判断有没有数据（bit0 RX_EMPTY：1=空），不再依赖 RX_DR 事件标志 */
-	if ((Int_SI24R1_Read_Reg(FIFO_STATUS) & 0x01) != 0)
+	if(state & RX_DR)								                           //接收到数据
 	{
-		return 1;
-	}
-
-	state = Int_SI24R1_Read_Reg(STATUS);						// 读状态（用于清标志）
-	Int_SI24R1_Read_Buf(RD_RX_PLOAD, rxbuf, TX_PLOAD_WIDTH);	// 取一个包
-	Int_SI24R1_Write_Reg(SI24R1_WRITE_REG + STATUS, state);	// 清 RX_DR
-	Int_SI24R1_Write_Reg(FLUSH_RX, 0xff);					// 清空队列
-
-	return 0;
+		Int_SI24R1_Read_Buf(RD_RX_PLOAD,rxbuf,TX_PLOAD_WIDTH);     //读取数据
+		Int_SI24R1_Write_Reg(FLUSH_RX,0xff);					              //清除RX FIFO寄存器
+		return 0; 
+	}	   
+	return 1;                                                   //没收到任何数据
 }
 
 
