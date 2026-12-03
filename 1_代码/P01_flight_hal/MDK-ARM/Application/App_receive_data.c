@@ -98,3 +98,63 @@ void App_process_shutdown(void)
 
 }
 
+//空闲解锁飞行状态函数
+uint8_t App_unlock(void)
+{
+    return 0;//0 成功,1 失败
+}
+
+
+extern Plane_Status plane_state;
+//轮询状态机函数
+void App_process_state_machine(void)
+{
+    switch(plane_state)
+    {
+        case IDLE:
+            if(App_unlock()==0)
+            {
+                //解锁成功的话,则切换到飞行状态
+                plane_state = FLIGHT;
+            }
+            break;
+        case FLIGHT:
+            //如果遥控器未连接,则进入error状态
+            if(remote_control_status==REMOTE_CONTROL_DISCONNECTED)
+            {
+                plane_state = Error;
+            }
+            else if(remote_data.Fix_Height==1)
+            {   
+                //固定高度,则切换到固定高度状态,退出时清零
+                
+                plane_state = Fix_Height;
+                remote_data.Fix_Height = 0;
+            }
+            break;
+        case Fix_Height:
+            //如果遥控器未连接,则进入error状态
+            if(remote_control_status==REMOTE_CONTROL_DISCONNECTED)
+            {
+                plane_state = Error;
+            }
+            //如果收到固定高度指令,则切换到飞行状态
+            else if(remote_data.Fix_Height==1)
+            {   
+                //取消固定高度,则切换到飞行状态,退出时清零
+                
+                plane_state = FLIGHT;
+                remote_data.Fix_Height = 0;
+            }
+            break;
+        case Error:
+            //处理失联状态,缓慢停止电机
+            plane_state = IDLE;
+            break;
+        default:
+            break;
+        
+    }
+
+}
+

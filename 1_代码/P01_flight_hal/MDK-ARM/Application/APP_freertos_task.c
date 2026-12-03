@@ -15,7 +15,7 @@ Led_Struct LEFT_BOTTOM_LED={.GPIOx = LED4_GPIO_Port,.Pin = LED4_Pin};//LED4 = PB
 //遥控器连接状态
 RemoteControl_Status remote_control_status = REMOTE_CONTROL_DISCONNECTED;
 //飞机飞行状态
-Plane_Status plane_state = Error;
+Plane_Status plane_state = FLIGHT;
 //----------------------------------------------------------------------------------------------------------------------------------------------------
 //电源管理系统参数
 void Int_IP5305T_Task(void *pvParameters);
@@ -91,6 +91,9 @@ void Comm_Task(void *pvParameters)
         {
             App_process_shutdown();
         }
+
+        //轮询状态机函数飞行状态
+        App_process_state_machine();
    
         //获取基准时间延迟
         vTaskDelayUntil(&lastWakeTime, COMM_PERIOD);
