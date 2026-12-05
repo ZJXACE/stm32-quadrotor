@@ -97,11 +97,89 @@ void App_process_shutdown(void)
     xTaskNotifyGive(INT_IP5305T_hande);
 
 }
+//初始状态机为Free
+Thr_state thr_state = FREE;  
+//进入max时间,也就是开始推高的时间
+uint32_t max_enter_time = 0;
+
+//进入min时间,也就是开始推低的时间
+uint32_t min_enter_time = 0;
 
 //空闲解锁飞行状态函数
 uint8_t App_unlock(void)
 {
-    return 0;//0 成功,1 失败
+    //为了考虑安全,解锁完成时,应该保证油门非常小,甚至为0才能解锁
+    //同样进行轮询,看是否解锁成功
+    switch (thr_state)
+    {
+    case FREE:
+        
+        if(remote_data.thr>=900)
+        {
+            //进入max模式
+            thr_state = MAX;
+            //记录进入max时间;操作系统中以毫秒计数的函数
+            max_enter_time = xTaskGetTickCount();
+        }
+        break;
+    case MAX:
+        if(remote_data.thr<900)
+        {
+            //判断当前时间减去进入时间max_enter_time是否超过1000ms,超过则进入level_max模式,否则退出到free状态
+            if(xTaskGetTickCount()-max_enter_time>=1000)
+            {
+                //进入level_max模式
+                thr_state = LEVEL_MAX;
+            }
+            else
+            {
+                //回到最初free状态
+                thr_state = FREE;
+            }
+        }   
+        break;
+    case LEVEL_MAX:
+        //看看油门是否小于100,如果小于,则进入min模式
+        if(remote_data.thr<=100)
+        {
+            //进入min模式
+            thr_state = MIN;
+            //记录进入min时间;操作系统中以毫秒计数的函数
+            min_enter_time = xTaskGetTickCount();
+        }
+
+        break;
+    case MIN:
+        //看看持续时间是否大于1000ms,如果大于进入unlock模式
+        if(xTaskGetTickCount()-min_enter_time<=1000)
+        {
+            //一秒内,如果油门>100,则保持失败,回到free状态
+            if(remote_data.thr>100)
+            {
+                thr_state = FREE;
+            }
+        }
+        else
+        {
+            //进入unlock模式
+            thr_state = UNLOCK;
+        }
+        break;
+    case UNLOCK:
+        /* code */
+        break;
+    
+    default:
+        break;
+    }
+    if(thr_state==UNLOCK)
+    {
+        //解锁成功的话,则切换到free状态
+        thr_state = FREE;
+        //解锁成功的话,则返回0
+        return 0;
+    }
+    return 1;//0 成功,1 失败
 }
 
 
@@ -112,7 +190,7 @@ void App_process_state_machine(void)
     switch(plane_state)
     {
         case IDLE:
-            if(App_unlock()==0)
+            if(App_unlock()==0)////////
             {
                 //解锁成功的话,则切换到飞行状态
                 plane_state = FLIGHT;
@@ -149,6 +227,7 @@ void App_process_state_machine(void)
             break;
         case Error:
             //处理失联状态,缓慢停止电机
+            vTaskDelay(1000);
             plane_state = IDLE;
             break;
         default:

@@ -17,6 +17,46 @@ typedef enum
     Error = 3,//错误状态
 }Plane_Status;
 
+//油门解锁状态
+typedef enum
+{
+    FREE,
+    MAX,
+    LEVEL_MAX,
+    MIN,
+    UNLOCK,
+}Thr_state;
+
+//陀螺仪数据结构体_三轴加速度
+typedef struct
+{
+    float Acc_X;
+    float Acc_Y;
+    float Acc_Z;
+}Acc_Struct;
+
+//陀螺仪数据结构体_三轴角速度
+typedef struct
+{
+    float Gy_X;
+    float Gy_Y;
+    float Gy_Z;
+}Gy_Struct;
+
+//读取角速度结构体和加速度结构体的结构体
+typedef struct
+{
+    Acc_Struct Acc;
+    Gy_Struct Gy;
+}Gyro_Acc_Struct;
+
+//解算得到的欧拉角结构体
+typedef struct
+{
+    int16_t yaw;
+    int16_t pitch;
+    int16_t roll;
+}Euler_Struct;
 
 
 #endif

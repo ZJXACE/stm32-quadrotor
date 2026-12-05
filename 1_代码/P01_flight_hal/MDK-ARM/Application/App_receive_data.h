@@ -33,6 +33,8 @@ typedef struct //发送给飞机的数据指令包or信号?
 }Remote_Data;
 
 extern Remote_Data remote_data;
+//油门解锁初始状态值Free
+extern Thr_state thr_state;
 
 //定义最大尝试次数
 #define MAX_RECEIVE_TRY_TIMES 5 //最大尝试次数为5次
