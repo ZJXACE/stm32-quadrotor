@@ -102,18 +102,17 @@ void Comm_Task(void *pvParameters)
     }
 }
 //----------------------------------------------------------------------------------------------------------------------------------------------------
-//电机启动任务
+//飞行电机启动任务
 void Int_Motor_Task(void *pvParameters)
 {
     portTickType lastWakeTime = xTaskGetTickCount();
+    //一定记得开启mpu6050初始化
+    Int_Mpu6050_Init();
+    
     while (1)
     {
-        //1.设置电机转速
-
-
-        //2.启动电机
-        //Int_Motor_Start(&RIGHT_1_motor);
-        //Int_Motor_Start(&RIGHT_0_motor);
+        //1.运行获取欧拉角函数
+        App_Flight_Get_Euler_Angle();
 
         vTaskDelayUntil(&lastWakeTime, MOTOR_task_period);
     }

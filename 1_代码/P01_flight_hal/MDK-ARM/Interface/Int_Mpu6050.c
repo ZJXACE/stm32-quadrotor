@@ -58,24 +58,44 @@ void Int_Mpu6050_Get_Gyro(Gy_Struct *Gy)
     uint8_t hight = 0;
     uint8_t low = 0;
     //X轴
-    Int_Mpu6050_Read_reg(0x43,&hight);
-    Int_Mpu6050_Read_reg(0x44,&low);
-    Gy->Gy_X = (hight<<8|low)/32768.0f * 2000.0f;
+    Int_Mpu6050_Read_reg(MPU_GYRO_XOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_GYRO_XOUTL_REG,&low);
+    Gy->Gy_X = (hight<<8|low);
     //Y轴
-    Int_Mpu6050_Read_reg(0x45,&hight);
-    Int_Mpu6050_Read_reg(0x46,&low);
-    Gy->Gy_Y = (hight<<8|low)/32768.0f * 2000.0f;
+    Int_Mpu6050_Read_reg(MPU_GYRO_YOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_GYRO_YOUTL_REG,&low);
+    Gy->Gy_Y = (hight<<8|low);
 
     //Z轴
-    Int_Mpu6050_Read_reg(0x47,&hight);
-    Int_Mpu6050_Read_reg(0x48,&low);
-    Gy->Gy_Z = (hight<<8|low)/32768.0f * 2000.0f;
+    Int_Mpu6050_Read_reg(MPU_GYRO_ZOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_GYRO_ZOUTL_REG,&low);
+    Gy->Gy_Z = (hight<<8|low);
 
 }
 
 //读取三轴加速度数据的函数
-void Int_Mpu6050_Get_Acc(Acc_Struct *Acc);
+void Int_Mpu6050_Get_Acc(Acc_Struct *Acc)
+{
+    uint8_t hight = 0;
+    uint8_t low = 0;
+    //X轴
+    Int_Mpu6050_Read_reg(MPU_ACCEL_XOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_ACCEL_XOUTL_REG,&low);
+    Acc->Acc_X = (hight<<8|low);
+    //Y轴
+    Int_Mpu6050_Read_reg(MPU_ACCEL_YOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_ACCEL_YOUTL_REG,&low);
+    Acc->Acc_Y = (hight<<8|low);
+    //Z轴
+    Int_Mpu6050_Read_reg(MPU_ACCEL_ZOUTH_REG,&hight);
+    Int_Mpu6050_Read_reg(MPU_ACCEL_ZOUTL_REG,&low);
+    Acc->Acc_Z = (hight<<8|low);
+}
 
 //一次读取三轴陀螺仪数据和三轴加速度数据的函数
-void Int_Mpu6050_Get_Data(Gyro_Acc_Struct *Gyro_Acc);
+void Int_Mpu6050_Get_Data(Gyro_Acc_Struct *Gyro_Acc)
+{
+    Int_Mpu6050_Get_Gyro(&Gyro_Acc->Gy);
+    Int_Mpu6050_Get_Acc(&Gyro_Acc->Acc);
+}
 

@@ -10,6 +10,8 @@
 #include "Com_config.h"
 #include "Int_SI24R1.h"
 #include "App_receive_data.h"
+#include "Int_Mpu6050.h"
+#include "App_flight.h"
 /**
  * @brief  启动freertos操作
  * @retval None
