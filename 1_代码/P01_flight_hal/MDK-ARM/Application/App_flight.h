@@ -5,6 +5,7 @@
 #include "Int_Mpu6050.h"
 #include "Com_config.h"
 #include "Com_Debug.h"
+#include "Common_Filter.h"
 
 /**
  * @brief 根据mpu6050测量的数据获取欧拉角

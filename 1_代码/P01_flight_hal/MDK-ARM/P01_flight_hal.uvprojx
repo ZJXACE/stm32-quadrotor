@@ -1000,6 +1000,16 @@
               <FileType>5</FileType>
               <FilePath>.\Common\Com_config.h</FilePath>
             </File>
+            <File>
+              <FileName>Common_Filter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Common\Common_Filter.c</FilePath>
+            </File>
+            <File>
+              <FileName>Common_Filter.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Common\Common_Filter.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

@@ -4,6 +4,9 @@
 #include "main.h"
 #include "i2c.h"
 #include "Com_config.h"
+#include "stdlib.h"
+#include "FreeRTOS.h"
+#include "task.h"
 
 //1.定义从设备地址
 #define MPU6050_ADDR 0x68
@@ -81,13 +84,16 @@ void Int_Mpu6050_Init(void);
 void Int_Mpu6050_Write_reg(uint8_t reg, uint8_t data);
 void Int_Mpu6050_Read_reg(uint8_t reg, uint8_t *data);
 
-//读取三轴陀螺仪数据的函数
+//读取三轴陀螺仪数据的函数  //
 void Int_Mpu6050_Get_Gyro(Gy_Struct *Gy);
 
-//读取三轴加速度数据的函数
+//读取三轴加速度数据的函数//抖动严重
 void Int_Mpu6050_Get_Acc(Acc_Struct *Acc);
 
 //一次读取三轴陀螺仪数据和三轴加速度数据的函数
 void Int_Mpu6050_Get_Data(Gyro_Acc_Struct *Gyro_Acc);
+
+//进行零偏校准数据函数
+void Int_Mpu6050_calibrate_Data(void);
 #endif
 

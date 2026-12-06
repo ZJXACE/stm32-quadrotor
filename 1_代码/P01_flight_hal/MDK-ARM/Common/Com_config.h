@@ -30,17 +30,17 @@ typedef enum
 //陀螺仪数据结构体_三轴加速度
 typedef struct
 {
-    int16_t Acc_X;//往右飞是正,表示横滚角
-    int16_t Acc_Y;//往前飞是正,表示俯仰角
-    int16_t Acc_Z;//逆时针为正,表示偏航角
+    int16_t Acc_X;//往前是正
+    int16_t Acc_Y;//朝左加速度为正
+    int16_t Acc_Z;//朝上加速度为正
 }Acc_Struct;
 
 //陀螺仪数据结构体_三轴角速度
 typedef struct
 {
-    int16_t Gy_X;
-    int16_t Gy_Y;
-    int16_t Gy_Z;
+    int16_t Gy_X;//往右飞是正,表示横滚角
+    int16_t Gy_Y;//往前飞是正,表示俯仰角
+    int16_t Gy_Z;//逆时针为正,表示偏航角
 }Gy_Struct;
 
 //读取角速度结构体和加速度结构体的结构体
