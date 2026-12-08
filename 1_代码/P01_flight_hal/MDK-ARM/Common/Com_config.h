@@ -1,6 +1,8 @@
 #ifndef __COM_CONFIG_H__
 #define __COM_CONFIG_H__
 
+#include <stdint.h>
+
 //遥控器连接状态
 typedef enum
 {
@@ -53,9 +55,9 @@ typedef struct
 //解算得到的欧拉角结构体
 typedef struct
 {
-    int16_t yaw;
-    int16_t pitch;
-    int16_t roll;
+    float yaw;
+    float pitch;
+    float roll;
 }Euler_Struct;
 
 
